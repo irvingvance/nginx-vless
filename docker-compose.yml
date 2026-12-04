@@ -1,0 +1,28 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    networks:
+      - nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d/:ro
+      - ./certbot/www:/var/www/certbot/:ro
+      - ./certbot/conf/:/etc/nginx/ssl/:ro
+      - ./site:/var/www/html:ro
+    restart: unless-stopped
+
+  v2ray:
+    image: v2fly/v2fly-core
+    restart: unless-stopped
+    profiles:
+      - v2ray
+    networks:
+      - nginx
+    volumes:
+      - ./v2ray:/etc/v2ray:ro
+    command: run -c /etc/v2ray/config.json
+
+networks:
+  nginx:
